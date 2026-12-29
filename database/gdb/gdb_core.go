@@ -12,7 +12,7 @@ import (
 	"database/sql"
 	"fmt"
 	"reflect"
-	"sort"
+	"slices"
 	"strings"
 
 	"github.com/gogf/gf/v2/container/gmap"
@@ -458,7 +458,7 @@ func (c *Core) DoInsert(ctx context.Context, link Link, table string, list List,
 			tmpKeys = append(tmpKeys, k)
 		}
 		if mapLen > 1 {
-			sort.Strings(tmpKeys)
+			slices.Sort(tmpKeys)
 		}
 		keys = tmpKeys // for fieldsToSequence
 
@@ -801,7 +801,8 @@ func (c *Core) GetTablesWithCache() ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	return result.Strings(), nil
+	// The cached slice is copied, so that a caller changing the result cannot change the cache.
+	return slices.Clone(result.Strings()), nil
 }
 
 // IsSoftCreatedFieldName checks and returns whether given field name is an automatic-filled created time.
